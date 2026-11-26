@@ -1,0 +1,36 @@
+# Firmware dumps, raw flash images, and filesystem roots
+*.img
+*.zip
+*.bin
+*.tar.gz
+*.tgz
+*.enc
+kernel
+kernel_dtb
+extracted_jodu52041/
+unpacked_boot/
+recovery-root/
+squashfs-root/
+ubifs-root/
+firmware-update/
+
+# Private exploit and hardware boot scripts
+*.sh
+bcb_recovery.img
+
+# Device logs, serial dumps, and diagnostic archives
+*.log
+*.pcap
+*.cap
+*.txt.bak
+*.bak
+All hidden features unlocked
+JioODU Web GUI User Guide.pdf
+XAPConfig*.zip
+console_unlock.js
+jodu52041_full_unlock.user.js
+
+# OS / Temporary files
+.DS_Store
+*.swp
+*~
