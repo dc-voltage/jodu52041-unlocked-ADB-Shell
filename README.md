@@ -20,6 +20,16 @@ This repository documents the **firmware architecture, internal services, teleme
 
 ---
 
+## 💻 Root Access & Subsystem Verification
+
+Direct diagnostic verification confirms execution on Qualcomm's `sdxlemur` Linux kernel architecture with interactive root ADB access:
+
+<p align="center">
+  <img src="assets/root_adb_shell_proof.png" alt="Root ADB Shell Verification" width="850">
+</p>
+
+---
+
 ## 🏗️ Hardware & System Architecture
 
 ```
