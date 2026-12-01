@@ -16,7 +16,16 @@ firmware-update/
 
 # Private exploit and hardware boot scripts
 *.sh
+*.py
+__pycache__/
 bcb_recovery.img
+backup_*/
+
+# Archify build artifacts
+.archify/
+*.delivery.json
+*.finalize.json
+*.finalize-summary.json
 
 # Device logs, serial dumps, and diagnostic archives
 *.log

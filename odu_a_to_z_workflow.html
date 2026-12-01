@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JODU52041 5G ODU — A-to-Z Live Functional Analysis</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --bg-elev: #111827;
+    --bg-card: #161f30;
+    --bg-code: #0d131f;
+    --border: #263248;
+    --text: #e5edf7;
+    --text-muted: #93a4be;
+    --accent: #38bdf8;
+    --good: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  }
+  html[data-theme="light"] {
+    --bg: #f4f7fb;
+    --bg-elev: #ffffff;
+    --bg-card: #ffffff;
+    --bg-code: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --accent: #0284c7;
+    --good: #059669;
+    --warn: #d97706;
+    --bad: #dc2626;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  code, pre { font-family: var(--mono); }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--bg-elev) 90%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+  }
+  .badge.accent { border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--accent); }
+  .badge.good { border-color: color-mix(in srgb, var(--good) 50%, transparent); color: var(--good); }
+  .badge.warn { border-color: color-mix(in srgb, var(--warn) 50%, transparent); color: var(--warn); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .search-box {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    width: 240px;
+  }
+  .btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.active {
+    background: color-mix(in srgb, var(--accent) 18%, var(--bg-card));
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 22px 24px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .card-title { margin: 0; font-size: 1.02rem; font-weight: 700; }
+  .card-sub { color: var(--text-muted); font-size: 0.84rem; margin: 2px 0 0; }
+  /* 7-Stage A-to-Z Pipeline */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(135px, 1fr));
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+  .stage-btn {
+    text-align: left;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    color: var(--text);
+    transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .stage-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .stage-btn.active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-elev));
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .stage-num {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .stage-name { font-weight: 700; font-size: 0.86rem; margin-bottom: 4px; }
+  .stage-mini { font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); }
+  .inspector {
+    margin-top: 16px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 900px) { .inspector { grid-template-columns: 1fr; } }
+  .kv-list { display: flex; flex-direction: column; gap: 8px; }
+  .kv-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .kv-k { font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kv-v { font-family: var(--mono); font-size: 0.8rem; word-break: break-word; }
+  pre.codebox {
+    margin: 0;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.78rem;
+    overflow-x: auto;
+  }
+  /* Interactive SVG Architecture */
+  .svg-wrap {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    overflow-x: auto;
+  }
+  svg#archSvg {
+    width: 100%;
+    min-width: 920px;
+    height: auto;
+    display: block;
+  }
+  .node-rect {
+    fill: var(--bg-card);
+    stroke: var(--border);
+    stroke-width: 1.5;
+    rx: 10;
+    transition: opacity 0.2s, stroke 0.2s;
+  }
+  .node-group { cursor: pointer; }
+  .node-group:hover .node-rect { stroke: var(--accent); }
+  .node-title { fill: var(--text); font-size: 12px; font-weight: 700; font-family: var(--sans); }
+  .node-sub { fill: var(--text-muted); font-size: 10px; font-family: var(--mono); }
+  .edge-path {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 2;
+    transition: opacity 0.2s, stroke 0.2s;
+  }
+  .edge-path.flow-active {
+    stroke: var(--accent);
+    stroke-width: 2.6;
+    stroke-dasharray: 8 6;
+    animation: dashflow 1s linear infinite;
+  }
+  .edge-path.flow-warn {
+    stroke: var(--warn);
+    stroke-width: 2.4;
+    stroke-dasharray: 6 6;
+    animation: dashflow 1.2s linear infinite;
+  }
+  .edge-path.flow-good {
+    stroke: var(--good);
+    stroke-width: 2.6;
+    stroke-dasharray: 8 6;
+    animation: dashflow 0.9s linear infinite;
+  }
+  .dimmed { opacity: 0.22; }
+  @keyframes dashflow { to { stroke-dashoffset: -28; } }
+  .edge-label { fill: var(--text-muted); font-size: 10px; font-family: var(--mono); }
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>JODU52041 5G ODU — A-to-Z Live Functional Analysis</h1>
+    <div class="badges">
+      <span class="badge accent">SoC: Qualcomm SDX55 (sdxlemur)</span>
+      <span class="badge">Platform: Askey RTL030x</span>
+      <span class="badge">Firmware: JODU52041_REL_02_25_00_S_f</span>
+      <span class="badge good">LAN IPv6 ULA: fd53:7cb8:383::1/64</span>
+      <span class="badge warn">WebGUI: HTTPS 443 / VLAN 4094</span>
+    </div>
+  </div>
+  <div class="controls">
+    <input id="globalSearch" class="search-box" type="search" placeholder="Filter daemons, configs, APIs..." />
+    <button id="themeBtn" class="btn">Toggle Theme</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- SECTION 1: 7-STAGE A-TO-Z PIPELINE -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">1. A-to-Z ODU Functional Lifecycle (Power-On to 5G Cloud)</h2>
+        <p class="card-sub">Click any stage (A → G) to inspect how the ODU boots, initializes hardware, routes 5G traffic, and runs its control plane.</p>
+      </div>
+    </div>
+    <div class="pipeline" id="pipelineStages"></div>
+    <div class="inspector" id="stageInspector"></div>
+  </section>
+
+  <!-- SECTION 2: INTERACTIVE DATA & CONTROL PLANE SVG -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">2. Live Subsystem &amp; Packet Flow Architecture</h2>
+        <p class="card-sub">Switch planes to trace 5G WAN hardware offload, WebGUI FastCGI IPC, IPv6 Router Advertisements, and carrier telemetry.</p>
+      </div>
+      <div class="controls" id="flowModes">
+        <button class="btn active" data-flow="all">All Planes</button>
+        <button class="btn" data-flow="wan">5G WAN (IPA Offload)</button>
+        <button class="btn" data-flow="web">WebGUI HTTPS / FastCGI</button>
+        <button class="btn" data-flow="ipv6">LAN IPv6 RA / eth0</button>
+        <button class="btn" data-flow="telem">Telemetry / TR-069</button>
+      </div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg id="archSvg" viewBox="0 0 1100 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+          </marker>
+        </defs>
+
+        <!-- EDGES -->
+        <g id="svgEdges">
+          <path id="e-eth-qcmap" class="edge-path" data-flows="all,wan,ipv6" d="M 175 180 L 310 180" marker-end="url(#arrow)"/>
+          <text class="edge-label" x="190" y="170">eth0 / bridge0</text>
+
+          <path id="e-eth-web" class="edge-path" data-flows="all,web,ipv6" d="M 175 155 C 230 85, 255 75, 310 75" marker-end="url(#arrow)"/>
+          <text class="edge-label" x="188" y="95">HTTPS 443 / ULA</text>
+
+          <path id="e-web-fcgi" class="edge-path" data-flows="all,web" d="M 480 75 L 570 75" marker-end="url(#arrow)"/>
+          <text class="edge-label" x="492" y="65">FastCGI</text>
+
+          <path id="e-fcgi-xmap" class="edge-path" data-flows="all,web" d="M 655 105 L 655 150" marker-end="url(#arrow)"/>
+          <text class="edge-label" x="664" y="132">REST IPC</text>
+
+          <path id="e-xmap-qcmap" class="edge-path" data-flows="all,web,ipv6" d="M 570 185 L 480 185" marker-end="url(#arrow)"/>
+          <text class="edge-label" x="492" y="176">Policy Sync</text>
+
+          <path id="e-qcmap-ipa" class="edge-path" data-flows="all,wan" d="M 395 215 L 395 280" marker-end="url(#arrow)"/>
+          <text class="edge-label" x="405" y="252">Offload Rules</text>
+
+          <path id="e-ipa-modem" class="edge-path" data-flows="all,wan" d="M 480 315 L 570 315" marker-end="url(#arrow)"/>
+          <text class="edge-label" x="488" y="305">rmnet_data0</text>
+
+          <path id="e-netmgr-modem" class="edge-path" data-flows="all,wan" d="M 655 280 L 655 215" marker-end="url(#arrow)"/>
+          <text class="edge-label" x="664" y="252">QMI / QRTR</text>
+
+          <path id="e-modem-cloud" class="edge-path" data-flows="all,wan,telem" d="M 740 315 L 890 315" marker-end="url(#arrow)"/>
+          <text class="edge-label" x="772" y="305">5G NR / LTE WAN</text>
+
+          <path id="e-xmap-telem" class="edge-path" data-flows="all,telem" d="M 740 185 L 890 185" marker-end="url(#arrow)"/>
+          <text class="edge-label" x="765" y="175">jdc.db / HB / CWMP</text>
+
+          <path id="e-telem-cloud" class="edge-path" data-flows="all,telem" d="M 975 215 L 975 280" marker-end="url(#arrow)"/>
+          <text class="edge-label" x="984" y="252">ACS / Telemetry</text>
+        </g>
+
+        <!-- NODES -->
+        <g id="svgNodes">
+          <g class="node-group" data-flows="all,wan,web,ipv6" data-stage="D">
+            <rect class="node-rect" x="20" y="145" width="155" height="70"/>
+            <text class="node-title" x="34" y="172">LAN Host (eth0)</text>
+            <text class="node-sub" x="34" y="192">fd53:7cb8:383::/64</text>
+            <text class="node-sub" x="34" y="206">192.168.225.x / PoE</text>
+          </g>
+
+          <g class="node-group" data-flows="all,web,ipv6" data-stage="G">
+            <rect class="node-rect" x="310" y="40" width="170" height="70"/>
+            <text class="node-title" x="324" y="67">lighttpd (HTTPS)</text>
+            <text class="node-sub" x="324" y="87">Port 443 · TLS 1.3</text>
+            <text class="node-sub" x="324" y="101">jioodu.local.html</text>
+          </g>
+
+          <g class="node-group" data-flows="all,web" data-stage="G">
+            <rect class="node-rect" x="570" y="40" width="170" height="70"/>
+            <text class="node-title" x="584" y="67">FastCGI Engine</text>
+            <text class="node-sub" x="584" y="87">fcgi_auth · fcgi_restful</text>
+            <text class="node-sub" x="584" y="101">fcgi_upload</text>
+          </g>
+
+          <g class="node-group" data-flows="all,wan,web,ipv6" data-stage="F">
+            <rect class="node-rect" x="310" y="145" width="170" height="70"/>
+            <text class="node-title" x="324" y="172">QCMAP + dnsmasq</text>
+            <text class="node-sub" x="324" y="192">bridge0 · radvd · NAT</text>
+            <text class="node-sub" x="324" y="206">mobileap_cfg.xml</text>
+          </g>
+
+          <g class="node-group" data-flows="all,web,ipv6,telem" data-stage="F">
+            <rect class="node-rect" x="570" y="145" width="170" height="70"/>
+            <text class="node-title" x="584" y="172">xmap_core Bus</text>
+            <text class="node-sub" x="584" y="192">/tmp/restful/*.db</text>
+            <text class="node-sub" x="584" y="206">AES-256 + RSA Logs</text>
+          </g>
+
+          <g class="node-group" data-flows="all,wan" data-stage="E">
+            <rect class="node-rect" x="310" y="280" width="170" height="70"/>
+            <text class="node-title" x="324" y="307">IPA Offload (ipacm)</text>
+            <text class="node-sub" x="324" y="327">ipa_fws.elf · HW NAT</text>
+            <text class="node-sub" x="324" y="341">IPACM_cfg.xml</text>
+          </g>
+
+          <g class="node-group" data-flows="all,wan,telem" data-stage="E">
+            <rect class="node-rect" x="570" y="280" width="170" height="70"/>
+            <text class="node-title" x="584" y="307">Hexagon 5G Modem</text>
+            <text class="node-sub" x="584" y="327">NON-HLOS · netmgrd</text>
+            <text class="node-sub" x="584" y="341">rmnet_data0..12</text>
+          </g>
+
+          <g class="node-group" data-flows="all,telem" data-stage="G">
+            <rect class="node-rect" x="890" y="145" width="185" height="70"/>
+            <text class="node-title" x="904" y="172">Carrier Daemons</text>
+            <text class="node-sub" x="904" y="192">jio_hb · rjiledc · tr69c</text>
+            <text class="node-sub" x="904" y="206">fotaClient</text>
+          </g>
+
+          <g class="node-group" data-flows="all,wan,telem" data-stage="G">
+            <rect class="node-rect" x="890" y="280" width="185" height="70"/>
+            <text class="node-title" x="904" y="307">5G Core / Carrier</text>
+            <text class="node-sub" x="904" y="327">SA/NSA Sub-6 &amp; mmWave</text>
+            <text class="node-sub" x="904" y="341">ACS / HB / EDC Cloud</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECTION 3: TABBED DEEP DIVE WORKBENCH -->
+  <section class="card">
+    <div class="tabs" id="mainTabs">
+      <button class="btn active" data-tab="daemons">Systemd &amp; Daemons</button>
+      <button class="btn" data-tab="network">Network, VLAN &amp; IPv6</button>
+      <button class="btn" data-tab="api">REST API &amp; Log Crypto</button>
+      <button class="btn" data-tab="partitions">Boot &amp; Firmware Images</button>
+    </div>
+
+    <!-- TAB 1: DAEMONS -->
+    <div class="tab-panel active" id="tab-daemons">
+      <div class="filter-row" id="layerFilters">
+        <button class="btn active" data-layer="all">All Layers</button>
+        <button class="btn" data-layer="Boot">Boot &amp; Init</button>
+        <button class="btn" data-layer="Modem">Modem &amp; IPA</button>
+        <button class="btn" data-layer="Routing">Routing &amp; Core</button>
+        <button class="btn" data-layer="WebGUI">WebGUI &amp; Debug</button>
+        <button class="btn" data-layer="Telemetry">Telemetry &amp; CWMP</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="daemonTable">
+          <thead>
+            <tr>
+              <th>Service / Binary</th>
+              <th>Layer</th>
+              <th>Exec / Path</th>
+              <th>Live Function &amp; Dependencies</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: NETWORK -->
+    <div class="tab-panel" id="tab-network">
+      <div class="grid-2">
+        <div class="kv-list">
+          <div class="kv-item"><span class="kv-k">LAN IPv4 Gateway (mobileap_cfg.xml)</span><span class="kv-v">192.168.225.1 / 255.255.255.0 (DHCP: .20 – .60, Lease: 86400s)</span></div>
+          <div class="kv-item"><span class="kv-k">LAN IPv6 ULA Prefix (mobileap_cfg.xml)</span><span class="kv-v">fd53:7cb8:383::/64 (radvd + dhcpv6s, ODU at fd53:7cb8:383::1)</span></div>
+          <div class="kv-item"><span class="kv-k">Observed eth0 Link-Local Router</span><span class="kv-v">fe80::9632:51ff:fe1f:50fc (MAC 94:32:51:1f:50:fc, proto ra metric 101)</span></div>
+          <div class="kv-item"><span class="kv-k">Management VLAN &amp; URL</span><span class="kv-v">WebserverVlanId = 4094 · GatewayURL = jioodu.local.html</span></div>
+          <div class="kv-item"><span class="kv-k">Eth Backhaul VLANs</span><span class="kv-v">EthLANPortVlanID = 1 · EthWANPortVlanID = 2 · EarlyEthMode = 1</span></div>
+          <div class="kv-item"><span class="kv-k">Preferred Backhaul Order</span><span class="kv-v">bt-pan &gt; eth &gt; usb_cradle &gt; wlan &gt; wwan</span></div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;font-size:0.95rem;">IPA Hardware Offload &amp; Interfaces (<code>IPACM_cfg.xml</code>)</h3>
+          <pre class="codebox">LAN Interfaces : rndis0, ecm0, eth0 / bridge0
+WAN Interfaces : rmnet_data0 .. rmnet_data12
+NAT / Firewall : IPv4NATDisable=0, EnableIPv6NAT=0
+                 mobileap_firewall.xml + ebtables + iptables
+Webserver WAN  : EnableWebserverWWANAccess=0 (LAN/ULA only)</pre>
+          <p class="card-sub" style="margin-top:10px;">
+            When <code>eth0</code> connects to a host with IPv6 SLAAC/RA enabled, the ODU advertises <code>fd53:7cb8:383::/64</code> from <code>fe80::9632:51ff:fe1f:50fc</code> and routes LAN management over <code>fd53:7cb8:383::1</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: API & CRYPTO -->
+    <div class="tab-panel" id="tab-api">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;font-size:0.95rem;">WebGUI Auth &amp; REST Engine (HTTPS 443)</h3>
+          <pre class="codebox">// 1. Angular SPA pre-hashes password with static bcrypt salt:
+bcrypt_hash(Password, "$2a$11$W8/KspexdthEsSV3kVygMO")
+
+// 2. POST /auth.fcgi -> /usr/bin/fcgi_auth
+{"AuthCmd":"Login","UserName":"user","UserPW":"$2a$11$..."}
+// Returns Login token -> Cookie: UID=&lt;TOKEN&gt;
+
+// 3. Key GET endpoints -> /usr/bin/fcgi_restful
+GET /restful/sysadm/up_time
+GET /restful/lte/status_info        // sim_status 1=READY, tech_status="5G SA"
+GET /restful/qcmap/v4_internet_info // rmnet_data0 IP/GW/DNS</pre>
+        </div>
+        <div>
+          <h3 style="margin-top:0;font-size:0.95rem;">Diagnostic Log Encryption Pipeline (<code>xmap_core</code>)</h3>
+          <pre class="codebox">1. Gather dmesg + /data/logs/xap/xap_log + /data/logs/modem/ -&gt; /tmp/logs/
+2. Compress archive: /tmp/&lt;SERIAL&gt;_&lt;TS&gt;.tgz
+3. Generate 256-bit symmetric key: /tmp/random_key.bin (32 bytes)
+4. Encrypt archive with AES-256-CBC -&gt; &lt;SERIAL&gt;_&lt;TS&gt;.tgz.enc
+5. Encrypt random_key.bin with 512-bit RSA (/etc/xap-conf/log_public.key)
+6. Bundle both into /tmp/www/xap/logs.tgz for WebGUI download</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PARTITIONS -->
+    <div class="tab-panel" id="tab-partitions">
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Image / File</th><th>Size</th><th>Subsystem / Live Role</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>xbl.elf</code>, <code>xbl_config.elf</code>, <code>xbl_ramdump.elf</code></td><td>702 KB / 101 KB</td><td>Qualcomm eXtensible Boot Loader &amp; DDR/clock init</td></tr>
+            <tr><td><code>aop.mbn</code>, <code>tz.mbn</code>, <code>hyp.mbn</code></td><td>167 KB / 929 KB / 106 KB</td><td>Always-On Processor, TrustZone TEE, Hypervisor</td></tr>
+            <tr><td><code>abl.elf</code>, <code>uefi.elf</code></td><td>217 KB / 1.97 MB</td><td>Android Boot Loader / UEFI &amp; boot.img verification</td></tr>
+            <tr><td><code>kernel</code>, <code>kernel_dtb</code> (<code>boot.img</code>)</td><td>29.3 MB / 164 KB</td><td>Linux kernel (<code>sdxlemur</code>) &amp; Device Tree Blob</td></tr>
+            <tr><td><code>ipa_fws.elf</code></td><td>54 KB</td><td>IP Accelerator (IPA) hardware packet offload firmware</td></tr>
+            <tr><td><code>NON-HLOS_squashfs.ubi</code></td><td>67.9 MB</td><td>Hexagon 5G/LTE Baseband DSP firmware &amp; NV/EFS</td></tr>
+            <tr><td><code>system.ubi</code> (<code>squashfs-root</code>)</td><td>44.5 MB</td><td>Read-only Linux RootFS (systemd, QCMAP, xmap_core, lighttpd)</td></tr>
+            <tr><td><code>recoveryfs.ubi</code></td><td>12.5 MB</td><td>Recovery RootFS for OTA/FOTA</td></tr>
+            <tr><td><code>ubifs-root</code> (<code>/data</code>, <code>/cache</code>)</td><td>RW UBI</td><td>Persistent configs, <code>/data/lighttpd</code>, <code>/data/jdc.db</code>, logs</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const STAGES = [
+  {
+    id: 'A', title: 'Secure Boot & TEE', mini: 'xbl.elf · tz.mbn',
+    summary: 'Qualcomm Primary Bootloader initializes DDR memory, Always-On Processor (AOP), TrustZone (TZ), and Hypervisor before handing off to ABL.',
+    files: [
+      ['Bootloaders', 'xbl.elf, xbl_config.elf, aop.mbn, tz.mbn, hyp.mbn'],
+      ['Hardware Config', 'devcfg_low_ddr.mbn, multi_image.mbn, multi_image_qti.mbn'],
+      ['Trust Root', 'Qualcomm Secure Boot fuse chain + TrustZone QSEE']
+    ],
+    flow: 'Input : SoC Power-On Reset (PoR)\nAction: XBL trains DDR -> AOP brings up power rails -> TZ/Hyp lock secure world\nOutput: Verified handoff to abl.elf / uefi.elf'
+  },
+  {
+    id: 'B', title: 'ABL, ARB & Kernel', mini: 'abl.elf · boot.img',
+    summary: 'ABL/UEFI verifies boot.img signature and Anti-Rollback version, then boots the sdxlemur Linux kernel with kernel_dtb.',
+    files: [
+      ['Boot Images', 'abl.elf, uefi.elf, boot.img (kernel 29.3MB + kernel_dtb)'],
+      ['ARB Enforcement', 'askeyarb.service (ImageARBVersion vs DeviceARBVersion)'],
+      ['Processor Split', 'ARM Cortex-A7 (Linux App Core) + Hexagon DSP (5G Baseband)']
+    ],
+    flow: 'Input : Signed boot.img (kernel + kernel_dtb)\nAction: ABL validates signature & ARB fuse counter -> decompresses Linux kernel\nOutput: Kernel mounts initramfs and launches systemd (PID 1)'
+  },
+  {
+    id: 'C', title: 'UBI & SquashFS Mount', mini: 'system.ubi · NON-HLOS',
+    summary: 'Early init attaches MTD/UBI volumes, mounts read-only SquashFS rootfs, modem NON-HLOS image, and writable /data UBI.',
+    files: [
+      ['Mount Logic', 'firmware-ubi-mount-askey.sh (ubiattach /dev/ubi_ctrl)'],
+      ['Volumes', 'system.ubi, NON-HLOS_squashfs.ubi, recoveryfs.ubi, ubifs-root'],
+      ['Boot Target', 'local-fs.target -> sysinit.target -> multi-user.target']
+    ],
+    flow: 'Input : Raw NAND MTD partitions\nAction: UBI attaches system, modem DSP, and persistent /data & /cache\nOutput: Full rootfs + modem firmware visible to systemd units'
+  },
+  {
+    id: 'D', title: 'NIC & Sysfs Init', mini: 'platform-init · eth0',
+    summary: 'platform-init configures RGB LEDs, copies factory IPACM config, loads Ethernet kernel modules (gsb.ko, r8125, r8168), and programs MACs.',
+    files: [
+      ['Init Scripts', '/etc/init.d/platform-init, /etc/init.d/askey-sysfs-init'],
+      ['NIC Drivers', 'gsb.ko (AX88179), r8125, r8168 + /data/emac_config.ini'],
+      ['MAC Sync', '/usr/bin/EthMAC_Update.sh (before QCMAP_ConnectionManager)']
+    ],
+    flow: 'Input : Factory NV MACs + /etc/data/ipa/factory_IPACM_cfg.xml\nAction: Load NIC drivers, assign eth0/eth1 MACs, initialize /sys/class/leds\nOutput: Physical 1000Mb/s Ethernet link ready for bridge0 & IPACM'
+  },
+  {
+    id: 'E', title: 'IPA Offload & QMI', mini: 'ipacm · netmgrd',
+    summary: 'Loads ipa_fws.elf into the IP Accelerator, starts qseecomd/qrtr_ns/netmgrd, and brings up rmnet_data0..12 5G PDU sessions.',
+    files: [
+      ['IPA Services', 'start_stop_ipa_fws.service, ipacm.service, ipacmdiag.service'],
+      ['Modem / QMI', 'netmgrd.service, qrtr_ns.service, qmuxbridged.service, atfwd.service'],
+      ['IPA Config', '/data/misc/ipa/IPACM_cfg.xml (LAN: rndis0/ecm0, WAN: rmnet_data0..12)']
+    ],
+    flow: 'Input : NON-HLOS Hexagon baseband + SIM/eSIM profile\nAction: QMI/QRTR registers 5G NR/LTE PDU session; ipacm programs HW NAT\nOutput: rmnet_data0 WAN interface up with hardware-offloaded forwarding'
+  },
+  {
+    id: 'F', title: 'QCMAP & xmap_core', mini: 'bridge0 · fd53:7cb8:383::',
+    summary: 'QCMAP_ConnectionManager builds bridge0, NAT, firewall, dnsmasq, and radvd. xmap_core acts as the central REST/routing/log bus.',
+    files: [
+      ['QCMAP', 'QCMAP_Bootup.service, QCMAP_ConnectionManagerd.service'],
+      ['Config XML', '/etc/data/mobileap_cfg.xml (192.168.225.1, fd53:7cb8:383::/64)'],
+      ['Orchestrator', 'xmap.service -> /usr/bin/xmap_core (/tmp/restful/*.db)']
+    ],
+    flow: 'Input : rmnet_data0 WAN + eth0 LAN\nAction: QCMAP configures IPv4 NAT, IPv6 RA (fd53:7cb8:383::/64), VLAN 4094\nOutput: LAN clients receive IPv6 RA from fe80::9632:51ff:fe1f:50fc & route to WAN'
+  },
+  {
+    id: 'G', title: 'WebGUI, ADB & Cloud', mini: 'lighttpd · HB · TR-069',
+    summary: 'lighttpd serves HTTPS 443 FastCGI APIs (when FTM:0). Meanwhile adbd provides USB debug, and carrier daemons report over rmnet_data.',
+    files: [
+      ['WebGUI', 'lighttpd.service (-f /data/lighttpd/lighttpd_RTL030x.conf), fcgi_auth, fcgi_restful'],
+      ['Debug Plane', 'adbd.service (/sbin/launch_adbd on g1/UDC), diag-router.service'],
+      ['Carrier Plane', 'start_jiohb.service, start_rjiledc.service, wdl-cwmp.service, fotaClient']
+    ],
+    flow: 'Input : LAN HTTPS 443 requests + rmnet_data0 WAN state\nAction: FastCGI <-> xmap_core serves Angular SPA; HB/EDC/TR-069/FOTA sync with ACS\nOutput: Full local WebGUI control + continuous carrier telemetry & OTA loop'
+  }
+];
+
+const DAEMONS = [
+  { name: 'platform-init', layer: 'Boot', path: '/etc/init.d/platform-init', desc: 'Initializes LEDs, copies IPACM_cfg.xml, loads gsb/r8125/r8168 NIC drivers, sets eth0/eth1 MACs.' },
+  { name: 'askeyarb.service', layer: 'Boot', path: '/etc/initscripts/askeyarb.sh', desc: 'Verifies ImageARBVersion against DeviceARBVersion and secure boot fuses.' },
+  { name: 'qseecomd.service', layer: 'Modem', path: '/usr/bin/qseecomd', desc: 'Qualcomm Secure Execution Environment daemon for TrustZone key/crypto calls.' },
+  { name: 'ipacm.service', layer: 'Modem', path: '/usr/bin/ipacm', desc: 'IPA Connection Manager; programs hardware NAT/offload rules between LAN and rmnet_data.' },
+  { name: 'netmgrd.service', layer: 'Modem', path: '/usr/bin/netmgrd', desc: 'Manages QMI/QRTR data calls and configures rmnet_data0..12 WAN interfaces.' },
+  { name: 'QCMAP_Bootup', layer: 'Routing', path: '/usr/bin/QCMAP_Bootup', desc: 'Checks infotools -i and writes /run/qcmap_cm_xml.conf (mobileap_cfg.xml).' },
+  { name: 'QCMAP_ConnectionManagerd', layer: 'Routing', path: '/usr/bin/QCMAP_ConnectionManager', desc: 'Runs EthMAC_Update.sh, brings up bridge0, dnsmasq, radvd, dhcpv6s, ebtables, iptables.' },
+  { name: 'xmap.service', layer: 'Routing', path: '/usr/bin/xmap_core', desc: 'Central Askey orchestrator; manages /tmp/restful/*.db, route sync, and encrypted log export.' },
+  { name: 'lighttpd.service', layer: 'WebGUI', path: '/usr/sbin/lighttpd', desc: 'HTTPS 443 server (requires FTM:0); dispatches /auth.fcgi, /restful/*, and uploads.' },
+  { name: 'fcgi_auth / fcgi_restful', layer: 'WebGUI', path: '/usr/bin/fcgi_auth, /usr/bin/fcgi_restful', desc: 'FastCGI backends handling bcrypt login tokens and JSON device control.' },
+  { name: 'adbd.service', layer: 'WebGUI', path: '/sbin/launch_adbd', desc: 'Android Debug Bridge daemon bound to USB gadget g1/UDC (requires usb + diag-router).' },
+  { name: 'start_jiohb.service', layer: 'Telemetry', path: '/usr/bin/jio_hb_service', desc: 'Waits for rmnet_data route, then sends periodic IPv4/IPv6 vitality heartbeats.' },
+  { name: 'start_rjiledc.service', layer: 'Telemetry', path: '/app/apps/rjiledc/scripts/start_app.sh', desc: 'Waits for xmap_core.pid & rmnet_data; logs client MACs and RF metrics to /data/jdc.db.' },
+  { name: 'wdl-cwmp.service', layer: 'Telemetry', path: '/usr/bin/tr69_ctrl /usr/bin/tr69c', desc: 'TR-069 / CWMP remote management client communicating with carrier ACS.' },
+  { name: 'fotaClient', layer: 'Telemetry', path: '/usr/bin/fotaClient', desc: 'Checks for OTA firmware updates and triggers automated reboot/flash flags.' }
+];
+
+const pipelineEl = document.getElementById('pipelineStages');
+const inspectorEl = document.getElementById('stageInspector');
+let activeStage = 'A';
+
+function renderStages() {
+  pipelineEl.innerHTML = STAGES.map(s => `
+    <button class="stage-btn ${s.id === activeStage ? 'active' : ''}" onclick="selectStage('${s.id}')">
+      <div class="stage-num">STAGE ${s.id}</div>
+      <div class="stage-name">${s.title}</div>
+      <div class="stage-mini">${s.mini}</div>
+    </button>
+  `).join('');
+  const cur = STAGES.find(s => s.id === activeStage);
+  inspectorEl.innerHTML = `
+    <div>
+      <div class="stage-num">STAGE ${cur.id} · FUNCTIONAL BREAKDOWN</div>
+      <h3 style="margin:2px 0 8px;font-size:1.05rem;">${cur.title}</h3>
+      <p style="margin:0 0 12px;color:var(--text-muted);font-size:0.86rem;">${cur.summary}</p>
+      <div class="kv-list">
+        ${cur.files.map(([k, v]) => `<div class="kv-item"><span class="kv-k">${k}</span><span class="kv-v">${v}</span></div>`).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="kv-k" style="margin-bottom:6px;">Execution State Transition</div>
+      <pre class="codebox">${cur.flow}</pre>
+    </div>
+  `;
+}
+window.selectStage = (id) => { activeStage = id; renderStages(); };
+
+// Flow simulator
+document.getElementById('flowModes').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-flow]');
+  if (!btn) return;
+  document.querySelectorAll('#flowModes .btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const flow = btn.dataset.flow;
+  document.querySelectorAll('#svgEdges .edge-path').forEach(p => {
+    const flows = p.dataset.flows.split(',');
+    p.classList.remove('flow-active', 'flow-warn', 'flow-good', 'dimmed');
+    if (flow === 'all') {
+      p.classList.add('flow-active');
+    } else if (flows.includes(flow)) {
+      p.classList.add(flow === 'telem' ? 'flow-warn' : flow === 'ipv6' ? 'flow-good' : 'flow-active');
+    } else {
+      p.classList.add('dimmed');
+    }
+  });
+  document.querySelectorAll('#svgNodes .node-group').forEach(n => {
+    const flows = n.dataset.flows.split(',');
+    n.classList.toggle('dimmed', flow !== 'all' && !flows.includes(flow));
+  });
+});
+
+document.querySelectorAll('#svgNodes .node-group').forEach(n => {
+  n.addEventListener('click', () => {
+    if (n.dataset.stage) {
+      selectStage(n.dataset.stage);
+      document.getElementById('pipelineStages').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+});
+
+// Daemon table + search/layer filter
+let activeLayer = 'all';
+function renderDaemons() {
+  const q = document.getElementById('globalSearch').value.trim().toLowerCase();
+  const tbody = document.querySelector('#daemonTable tbody');
+  tbody.innerHTML = DAEMONS
+    .filter(d => (activeLayer === 'all' || d.layer === activeLayer))
+    .filter(d => !q || `${d.name} ${d.layer} ${d.path} ${d.desc}`.toLowerCase().includes(q))
+    .map(d => `
+      <tr>
+        <td><strong><code>${d.name}</code></strong></td>
+        <td><span class="badge ${d.layer === 'Telemetry' ? 'warn' : d.layer === 'Routing' ? 'good' : 'accent'}">${d.layer}</span></td>
+        <td><code>${d.path}</code></td>
+        <td>${d.desc}</td>
+      </tr>
+    `).join('');
+}
+
+document.getElementById('layerFilters').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-layer]');
+  if (!btn) return;
+  document.querySelectorAll('#layerFilters .btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeLayer = btn.dataset.layer;
+  renderDaemons();
+});
+
+document.getElementById('globalSearch').addEventListener('input', renderDaemons);
+
+// Tabs
+document.getElementById('mainTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-tab]');
+  if (!btn) return;
+  document.querySelectorAll('#mainTabs .btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+});
+
+// Theme toggle
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const html = document.documentElement;
+  html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+
+renderStages();
+renderDaemons();
+document.querySelectorAll('#svgEdges .edge-path').forEach(p => p.classList.add('flow-active'));
+</script>
+</body>
+</html>
