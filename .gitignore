@@ -1,5 +1,6 @@
 # Firmware dumps, raw flash images, and filesystem roots
 *.img
+!52041-dc_voltage_network.img
 *.zip
 *.bin
 *.tar.gz

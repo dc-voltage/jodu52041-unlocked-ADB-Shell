@@ -25,6 +25,23 @@ This repository documents the **firmware architecture, internal services, teleme
 
 ---
 
+## 📦 Custom Firmware Image (`52041-dc_voltage_network.img`)
+
+A clean, pre-configured custom OTA firmware package ([`52041-dc_voltage_network.img`](52041-dc_voltage_network.img)) is included in this repository:
+
+- **Router Mode Enforced**: EoGRE disabled (`<EoGREEnabled>0</EoGREEnabled>`), LAN/packet stats enabled.
+- **TR-069 / CWMP & FOTA Disabled**: `tr69c` / `tr69_ctrl` stubbed, ACS URL neutralized, FOTA locks cleared, port `7547` blocked.
+- **Telemetry Sinkholed**: `rjiledc` disabled, carrier/heartbeat domains sinkholed via `/etc/hosts` & `dnsmasq`, outbound MQTT (`1883`, `1884`, `1887`) dropped on WAN.
+- **LAN-Only SSH Enabled**: `sshd.socket` active on port `22` (inbound port `22` blocked on `rmnet+` WAN).
+- **Factory-Reset Persistent**: Custom defaults are automatically restored across factory resets via `/etc/initscripts/factory-reset.sh`.
+
+> [!IMPORTANT]
+> **SSH Root Password:** For security, the SSH `root` password is **not** published in this repository.
+> To get the SSH password, please subscribe to our Telegram channel:
+> 👉 **[https://t.me/dc_voltage_network](https://t.me/dc_voltage_network)**
+
+---
+
 ## 💻 Root Access & Subsystem Verification
 
 Direct diagnostic verification confirms execution on Qualcomm's `sdxlemur` Linux kernel architecture with interactive root ADB access:
