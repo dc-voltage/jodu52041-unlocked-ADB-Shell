@@ -9,6 +9,25 @@
 
 ---
 
+## 🚀 Recommended Method: Custom Firmware Image (`52041-dc_voltage_network.img`)
+
+> [!TIP]
+> **Featured Release — [`52041-dc_voltage_network.img`](52041-dc_voltage_network.img)**
+> Pre-configured, clean custom OTA firmware package for Askey JODU52041 (`sdxlemur`). Flash via recovery/OTA for an out-of-the-box unlocked setup:
+
+- **Router Mode Enforced**: EoGRE disabled (`<EoGREEnabled>0</EoGREEnabled>`), LAN/packet stats enabled.
+- **TR-069 / CWMP & FOTA Disabled**: `tr69c` / `tr69_ctrl` stubbed, ACS URL neutralized, FOTA locks cleared, port `7547` blocked.
+- **Telemetry Sinkholed**: `rjiledc` disabled, carrier/heartbeat domains sinkholed via `/etc/hosts` & `dnsmasq`, outbound MQTT (`1883`, `1884`, `1887`) dropped on WAN.
+- **LAN-Only SSH Enabled**: `sshd.socket` active on port `22` (inbound port `22` blocked on `rmnet+` WAN).
+- **Factory-Reset Persistent**: Custom defaults are automatically restored across factory resets via `/etc/initscripts/factory-reset.sh`.
+
+> [!IMPORTANT]
+> **SSH Root Password:** For security, the SSH `root` password is **not** published in this repository.
+> To get the SSH password, please subscribe to our Telegram channel:
+> 👉 **[https://t.me/dc_voltage_network](https://t.me/dc_voltage_network)**
+
+---
+
 ## 📌 Executive Summary
 
 Modern Carrier 5G Outdoor Units (ODUs) are deployed as Fixed Wireless Access (FWA) customer-premises equipment (CPE). While designed to deliver high-speed 5G broadband, these embedded devices frequently execute persistent background carrier surveillance, diagnostic telemetry gathering, remote device management (TR-069/CWMP), and automated firmware update (FOTA) daemons.
@@ -22,23 +41,6 @@ This repository documents the **firmware architecture, internal services, teleme
 > - **All hardware identifiers (Serial Numbers, IMEIs, MAC addresses, EIDs) have been sanitized / redacted**.
 > - **Proprietary bootloader exploit chains, direct bootloader payload injectors, and custom shell exploit scripts are strictly excluded** from this publication.
 > - This documentation serves strictly as an educational and technical reference for embedded systems researchers and network engineers.
-
----
-
-## 📦 Custom Firmware Image (`52041-dc_voltage_network.img`)
-
-A clean, pre-configured custom OTA firmware package ([`52041-dc_voltage_network.img`](52041-dc_voltage_network.img)) is included in this repository:
-
-- **Router Mode Enforced**: EoGRE disabled (`<EoGREEnabled>0</EoGREEnabled>`), LAN/packet stats enabled.
-- **TR-069 / CWMP & FOTA Disabled**: `tr69c` / `tr69_ctrl` stubbed, ACS URL neutralized, FOTA locks cleared, port `7547` blocked.
-- **Telemetry Sinkholed**: `rjiledc` disabled, carrier/heartbeat domains sinkholed via `/etc/hosts` & `dnsmasq`, outbound MQTT (`1883`, `1884`, `1887`) dropped on WAN.
-- **LAN-Only SSH Enabled**: `sshd.socket` active on port `22` (inbound port `22` blocked on `rmnet+` WAN).
-- **Factory-Reset Persistent**: Custom defaults are automatically restored across factory resets via `/etc/initscripts/factory-reset.sh`.
-
-> [!IMPORTANT]
-> **SSH Root Password:** For security, the SSH `root` password is **not** published in this repository.
-> To get the SSH password, please subscribe to our Telegram channel:
-> 👉 **[https://t.me/dc_voltage_network](https://t.me/dc_voltage_network)**
 
 ---
 
